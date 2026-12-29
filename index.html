@@ -3007,11 +3007,11 @@
        * VELOCIDADES, ONDAS E SPAWN
        * ===================================================================== */
       function getSparkSpeed() {
-        return 10.5 + currentStage * 0.52 + (mode === "post" ? 1.8 : 0);
+        return Math.min(19.5, 10.5 + currentStage * 0.28) + (mode === "post" ? 1.8 : 0);
       }
 
       function getPatrollerSpeed() {
-        return 8.0 + currentStage * 0.35 + (mode === "post" ? 1.2 : 0);
+        return Math.min(14.5, 8.0 + currentStage * 0.20) + (mode === "post" ? 1.2 : 0);
       }
 
       function getWaveDelay() {
