@@ -1558,6 +1558,50 @@
     .pwa-btn-row > button {
       flex: 1;
     }
+    /* CORREÇÃO MOBILE: fixa a tela na área visível e evita corte embaixo */
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      overflow: hidden;
+    }
+
+    .app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .controls {
+      flex: 0 0 auto;
+      min-height: 0;
+      padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .arcade-dpad-wrap {
+      width: 118px;
+      height: 118px;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    .dir-tri.tri-up { top: 0; }
+    .dir-tri.tri-down { bottom: 0; }
+    .dir-tri.tri-left { left: 0; }
+    .dir-tri.tri-right { right: 0; }
+
+    .dpad-btn {
+      width: 34px;
+      height: 34px;
+    }
 
     /* TABLET RETRATO */
     @media (min-width: 680px) {
