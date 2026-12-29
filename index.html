@@ -508,88 +508,457 @@
       border-color: #ff4b6e;
     }
 
-    /* CONTROLES D-PAD + BARRA VITÓRIA */
+    /* CONTROLES ARCADE (SAIR + JOYSTICK + 4 BOTÕES COLORIDOS) */
     .controls {
       flex-shrink: 0;
-      min-height: 152px;
-      padding: 8px 12px max(10px, env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border-gold);
-      background: rgba(12, 11, 9, 0.96);
+      min-height: 148px;
+      padding: 12px 10px max(12px, env(safe-area-inset-bottom));
+      border-top: 1.5px solid rgba(212, 175, 55, 0.72);
+      background: linear-gradient(180deg, #12110e 0%, #0d0c0a 55%, #090807 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       z-index: 15;
+      box-shadow: inset 0 1px 0 rgba(255, 215, 0, 0.14);
     }
 
-    .controls.layout-right {
-      justify-content: flex-end;
-      padding-right: 18px;
-    }
-
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 56px);
-      grid-template-rows: repeat(3, 44px);
-      gap: 6px;
+    .arcade-deck {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 4px;
       touch-action: none;
     }
 
-    .dpad-btn {
-      border-radius: 12px;
-      border: 1px solid var(--border-gold);
-      background: linear-gradient(180deg, #211e17 0%, #14120e 100%);
-      color: var(--gold-bright);
-      font-size: 18px;
+    .arcade-deck.hidden {
+      display: none;
+    }
+
+    .arcade-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+
+    .arcade-label {
+      font-size: calc(10px * var(--hud-scale));
       font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #e6cf8b;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      line-height: 1;
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Botão vermelho grande SAIR */
+    .arcade-exit-btn {
+      width: 58px;
+      height: 58px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid #2b2926;
+      background: radial-gradient(circle at 50% 35%, #2a2927 0%, #0f0e0d 62%, #050505 100%);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.78),
+        inset 0 2px 3px rgba(255, 255, 255, 0.16),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+      touch-action: manipulation;
+      position: relative;
+      transition: transform 0.08s ease;
+    }
+
+    .arcade-exit-dome {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 28%, #ff7676 0%, #ef2326 30%, #b91014 72%, #680507 100%);
+      border: 1.5px solid #4d0405;
+      box-shadow:
+        inset 0 4px 8px rgba(255, 220, 220, 0.45),
+        inset 0 -5px 9px rgba(60, 0, 0, 0.65),
+        0 2px 5px rgba(0, 0, 0, 0.6);
+      position: relative;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+    }
+
+    .arcade-exit-dome::after {
+      content: "";
+      position: absolute;
+      top: 14%;
+      left: 20%;
+      width: 46%;
+      height: 24%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 100%);
+      transform: rotate(-18deg);
+      pointer-events: none;
+    }
+
+    .arcade-exit-btn:active .arcade-exit-dome,
+    .arcade-exit-btn.active .arcade-exit-dome {
+      transform: translateY(2px) scale(0.93);
+      filter: brightness(0.92);
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.45),
+        inset 0 -2px 5px rgba(60, 0, 0, 0.65),
+        0 0 12px rgba(239, 35, 38, 0.55);
+    }
+
+    /* Joystick vermelho estilo fliperama */
+    .joystick-zone {
+      position: relative;
+    }
+
+    .joystick-base {
+      --joy-max: 19px;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #292723 0%, #161512 58%, #090807 100%);
+      border: 2px solid #2e2c27;
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.8),
+        inset 0 2px 4px rgba(255, 255, 255, 0.08),
+        inset 0 -5px 10px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
       touch-action: none;
     }
 
-    .dpad-btn.active, .dpad-btn:active {
-      background: rgba(212, 175, 55, 0.34);
-      border-color: var(--gold-bright);
-      transform: scale(0.94);
+    .joystick-base:active {
+      cursor: grabbing;
     }
 
-    .dpad-btn.center-btn {
-      background: radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, #14120e 75%);
-      font-size: 14px;
+    .joystick-base::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, #050505 0%, #12110f 75%, #1d1b18 100%);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
     }
 
-    /* Layout Cruz (+) */
-    .dpad.mode-cross .btn-up { grid-column: 2; grid-row: 1; }
-    .dpad.mode-cross .btn-left { grid-column: 1; grid-row: 2; }
-    .dpad.mode-cross .btn-center { grid-column: 2; grid-row: 2; }
-    .dpad.mode-cross .btn-right { grid-column: 3; grid-row: 2; }
-    .dpad.mode-cross .btn-down { grid-column: 2; grid-row: 3; }
-
-    /* Layout T Invertido */
-    .dpad.mode-tinverted {
-      grid-template-columns: repeat(3, 62px);
-      grid-template-rows: repeat(2, 50px);
+    .joy-tick {
+      position: absolute;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      opacity: 0.3;
+      transition: opacity 0.1s ease, filter 0.1s ease;
     }
-    .dpad.mode-tinverted .btn-up { grid-column: 2; grid-row: 1; }
-    .dpad.mode-tinverted .btn-center { display: none; }
-    .dpad.mode-tinverted .btn-left { grid-column: 1; grid-row: 2; }
-    .dpad.mode-tinverted .btn-down { grid-column: 2; grid-row: 2; }
-    .dpad.mode-tinverted .btn-right { grid-column: 3; grid-row: 2; }
 
-    /* Layout Compacto Direita */
-    .dpad.mode-right {
-      grid-template-columns: repeat(3, 50px);
-      grid-template-rows: repeat(3, 40px);
-      gap: 5px;
+    .joy-tick-up {
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-bottom: 5px solid #e6cf8b;
     }
-    .dpad.mode-right .btn-up { grid-column: 2; grid-row: 1; }
-    .dpad.mode-right .btn-left { grid-column: 1; grid-row: 2; }
-    .dpad.mode-right .btn-center { grid-column: 2; grid-row: 2; }
-    .dpad.mode-right .btn-right { grid-column: 3; grid-row: 2; }
-    .dpad.mode-right .btn-down { grid-column: 2; grid-row: 3; }
+    .joy-tick-down {
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #e6cf8b;
+    }
+    .joy-tick-left {
+      left: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-right: 5px solid #e6cf8b;
+    }
+    .joy-tick-right {
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-left: 5px solid #e6cf8b;
+    }
+
+    .joystick-base[data-dir="up"] .joy-tick-up,
+    .joystick-base[data-dir="down"] .joy-tick-down,
+    .joystick-base[data-dir="left"] .joy-tick-left,
+    .joystick-base[data-dir="right"] .joy-tick-right {
+      opacity: 1;
+      filter: drop-shadow(0 0 4px #ffd700);
+    }
+
+    .joystick-shaft {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 0px;
+      margin-left: -5px;
+      background: linear-gradient(90deg, #1b1a18 0%, #686359 42%, #2b2926 100%);
+      border-radius: 5px;
+      transform-origin: 50% 0%;
+      pointer-events: none;
+      z-index: 2;
+      transition: height 0.14s cubic-bezier(0.22, 1, 0.36, 1), transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .joystick-base.dragging .joystick-shaft,
+    .joystick-base.dragging .joystick-knob {
+      transition: none;
+    }
+
+    .joystick-knob {
+      position: relative;
+      z-index: 3;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 27%, #ff8a8a 0%, #ef2326 28%, #b30e12 72%, #590406 100%);
+      border: 1.5px solid #490304;
+      box-shadow:
+        0 6px 12px rgba(0, 0, 0, 0.78),
+        inset 0 3px 6px rgba(255, 220, 220, 0.45),
+        inset 0 -4px 7px rgba(55, 0, 0, 0.65);
+      transform: translate3d(0, 0, 0);
+      pointer-events: none;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .joystick-knob::after {
+      content: "";
+      position: absolute;
+      top: 13%;
+      left: 19%;
+      width: 42%;
+      height: 22%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 100%);
+      transform: rotate(-22deg);
+    }
+
+    /* 4 Botões coloridos redondos (SEM botão central) */
+    .buttons-zone {
+      padding: 0 2px;
+    }
+
+    .arcade-dpad-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      touch-action: none;
+    }
+
+    .dpad {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      align-items: center;
+      justify-items: center;
+      touch-action: none;
+    }
+
+    .dpad-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid #161513;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow:
+        0 5px 10px rgba(0, 0, 0, 0.78),
+        inset 0 2px 4px rgba(255, 255, 255, 0.38),
+        inset 0 -4px 6px rgba(0, 0, 0, 0.5);
+      transition: transform 0.07s ease, filter 0.07s ease, box-shadow 0.07s ease;
+    }
+
+    .dpad-btn::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+
+    .dpad-btn::after {
+      content: "";
+      position: absolute;
+      top: 13%;
+      left: 22%;
+      width: 46%;
+      height: 24%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0) 100%);
+      transform: rotate(-16deg);
+      pointer-events: none;
+    }
+
+    .btn-up {
+      grid-column: 2;
+      grid-row: 1;
+      border-color: #4f0708;
+      background: radial-gradient(circle at 38% 30%, #ff7a7a 0%, #ef2326 36%, #b21013 76%, #660608 100%);
+    }
+
+    .btn-left {
+      grid-column: 1;
+      grid-row: 2;
+      border-color: #09214f;
+      background: radial-gradient(circle at 38% 30%, #7cc4ff 0%, #1d70ea 38%, #0e439c 78%, #072252 100%);
+    }
+
+    .btn-right {
+      grid-column: 3;
+      grid-row: 2;
+      border-color: #073818;
+      background: radial-gradient(circle at 38% 30%, #7cf5a4 0%, #1fa34a 38%, #106a2c 78%, #063816 100%);
+    }
+
+    .btn-down {
+      grid-column: 2;
+      grid-row: 3;
+      border-color: #4f3502;
+      background: radial-gradient(circle at 38% 30%, #fff69e 0%, #facc15 38%, #ca8a04 78%, #734a00 100%);
+    }
+
+    .dpad-btn.active,
+    .dpad-btn:active {
+      transform: translateY(2px) scale(0.92);
+      filter: brightness(1.08);
+    }
+
+    .btn-up.active, .btn-up:active { box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 12px rgba(239, 35, 38, 0.7), inset 0 2px 5px rgba(0, 0, 0, 0.45); }
+    .btn-left.active, .btn-left:active { box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 12px rgba(29, 112, 234, 0.7), inset 0 2px 5px rgba(0, 0, 0, 0.45); }
+    .btn-right.active, .btn-right:active { box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 12px rgba(31, 163, 74, 0.7), inset 0 2px 5px rgba(0, 0, 0, 0.45); }
+    .btn-down.active, .btn-down:active { box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 12px rgba(250, 204, 21, 0.75), inset 0 2px 5px rgba(0, 0, 0, 0.45); }
+
+    /* Setinhas triangulares externas em champanhe */
+    .dir-tri {
+      position: absolute;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .tri-up {
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 6px solid #e6cf8b;
+    }
+    .tri-down {
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid #e6cf8b;
+    }
+    .tri-left {
+      left: -9px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-right: 6px solid #e6cf8b;
+    }
+    .tri-right {
+      right: -9px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 6px solid #e6cf8b;
+    }
+
+    /* Modos alternativos (Configurações) */
+    .arcade-deck.layout-joystick .buttons-zone {
+      display: none;
+    }
+    .arcade-deck.layout-joystick {
+      justify-content: space-around;
+    }
+    .arcade-deck.layout-joystick .joystick-base {
+      --joy-max: 24px;
+      width: 94px;
+      height: 94px;
+    }
+    .arcade-deck.layout-joystick .joystick-knob {
+      width: 48px;
+      height: 48px;
+    }
+    .arcade-deck.layout-joystick .arcade-exit-btn {
+      width: 68px;
+      height: 68px;
+    }
+    .arcade-deck.layout-joystick .arcade-exit-dome {
+      width: 52px;
+      height: 52px;
+    }
+
+    .arcade-deck.layout-buttons .joystick-zone {
+      display: none;
+    }
+    .arcade-deck.layout-buttons {
+      justify-content: space-around;
+    }
+    .arcade-deck.layout-buttons .arcade-dpad-wrap {
+      width: 132px;
+      height: 132px;
+    }
+    .arcade-deck.layout-buttons .dpad-btn {
+      width: 44px;
+      height: 44px;
+    }
+    .arcade-deck.layout-buttons .arcade-exit-btn {
+      width: 68px;
+      height: 68px;
+    }
+    .arcade-deck.layout-buttons .arcade-exit-dome {
+      width: 52px;
+      height: 52px;
+    }
+
+    /* Celulares um pouco mais largos (>= 400px) */
+    @media (min-width: 400px) {
+      .arcade-deck { padding: 0 8px; }
+      .arcade-exit-btn { width: 64px; height: 64px; }
+      .arcade-exit-dome { width: 49px; height: 49px; }
+      .joystick-base { --joy-max: 21px; width: 80px; height: 80px; }
+      .joystick-knob { width: 44px; height: 44px; }
+      .arcade-dpad-wrap { width: 124px; height: 124px; }
+      .dpad-btn { width: 40px; height: 40px; }
+    }
 
     .victory-bar {
       display: none;
@@ -600,10 +969,6 @@
 
     .victory-bar.visible {
       display: flex;
-    }
-
-    .dpad.hidden {
-      display: none;
     }
 
     .action-info {
@@ -632,6 +997,38 @@
       display: grid;
       grid-template-columns: 1fr 1.5fr;
       gap: 8px;
+    }
+
+    /* Pop-up de confirmação de saída */
+    #exitOverlay {
+      z-index: 16;
+    }
+
+    .exit-card {
+      border-color: rgba(239, 35, 38, 0.65);
+    }
+
+    .exit-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    .exit-confirm-btn {
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 1px solid #ff7a7a;
+      background: linear-gradient(135deg, #ef2326 0%, #b91014 100%);
+      color: #fff;
+      font-size: calc(13px * var(--font-scale));
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .exit-confirm-btn:active {
+      transform: scale(0.96);
     }
 
     /* MODAL FASES E MÍDIA */
@@ -1173,20 +1570,24 @@
       .stage-wrap { padding: 12px 18px; }
       #stageFrame { width: auto; max-width: min(100%, 580px); max-height: 100%; }
       .overlay-card { max-width: 380px; padding: 22px 20px; }
-      .controls { padding: 10px 20px max(14px, env(safe-area-inset-bottom)); min-height: 176px; }
-      .dpad { grid-template-columns: repeat(3, 66px); grid-template-rows: repeat(3, 52px); gap: 7px; }
-      .dpad.mode-tinverted { grid-template-columns: repeat(3, 72px); grid-template-rows: repeat(2, 56px); }
-      .dpad.mode-right { grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 48px); }
-      .dpad-btn { font-size: 22px; }
+      .controls { padding: 14px 28px max(16px, env(safe-area-inset-bottom)); min-height: 192px; }
+      .arcade-deck { max-width: 680px; padding: 0 12px; }
+      .arcade-exit-btn { width: 92px; height: 92px; }
+      .arcade-exit-dome { width: 72px; height: 72px; }
+      .joystick-base { --joy-max: 26px; width: 108px; height: 108px; }
+      .joystick-knob { width: 58px; height: 58px; }
+      .arcade-dpad-wrap { width: 158px; height: 158px; }
+      .dpad-btn { width: 50px; height: 50px; }
+      .arcade-label { font-size: calc(12px * var(--hud-scale)); }
       .modal-card { max-width: 560px; padding: 16px 18px; }
     }
 
-    /* TABLET PAISAGEM */
+    /* TABLET PAISAGEM — CONTROLES NA LATERAL DIREITA BEM ESPAÇADOS */
     @media (min-width: 720px) and (orientation: landscape) {
       .app {
         max-width: 100%;
         display: grid;
-        grid-template-columns: 1fr 248px;
+        grid-template-columns: 1fr 226px;
         grid-template-rows: auto 1fr;
       }
       .hud { grid-column: 1 / -1; grid-row: 1; }
@@ -1196,12 +1597,28 @@
         grid-row: 2;
         min-height: 0;
         border-top: none;
-        border-left: 1px solid var(--border-gold);
-        padding: 16px;
+        border-left: 1.5px solid rgba(212, 175, 55, 0.72);
+        padding: 18px 14px;
         justify-content: center;
       }
-      .controls.layout-right { justify-content: center; padding-right: 16px; }
-      .dpad { grid-template-columns: repeat(3, 62px); grid-template-rows: repeat(3, 56px); }
+      .arcade-deck {
+        height: 100%;
+        max-height: 560px;
+        flex-direction: column-reverse;
+        justify-content: space-between;
+        padding: 0;
+        gap: 14px;
+      }
+      .arcade-deck.layout-joystick,
+      .arcade-deck.layout-buttons {
+        justify-content: space-evenly;
+      }
+      .arcade-exit-btn { width: 78px; height: 78px; }
+      .arcade-exit-dome { width: 60px; height: 60px; }
+      .joystick-base { --joy-max: 24px; width: 98px; height: 98px; }
+      .joystick-knob { width: 52px; height: 52px; }
+      .arcade-dpad-wrap { width: 144px; height: 144px; }
+      .dpad-btn { width: 46px; height: 46px; }
     }
   </style>
 </head>
@@ -1253,7 +1670,7 @@
               Corte o tabuleiro sem tocar nas faíscas para revelar <strong>78%</strong> da fase.<br />
               Se o tempo zerar, a explosão troca a arte e exige <strong>85%</strong> para restaurar!
             </p>
-            <p class="hint-small">D-Pad em Cruz (+), arraste na tela ou setas/WASD</p>
+            <p class="hint-small">Joystick arcade, 4 botões coloridos, arraste ou setas/WASD</p>
             <div class="start-font-bar" aria-label="Ajustar tamanho da fonte">
               <button id="btnStartFontDown" class="font-step-btn" type="button" aria-label="Diminuir fonte">A-</button>
               <span id="startFontLabel" class="font-step-label">Fonte: 100%</span>
@@ -1282,16 +1699,58 @@
             <button id="btnRetry" class="cta-btn" type="button">Tentar Novamente</button>
           </div>
         </div>
+
+        <!-- Confirmação de Saída -->
+        <div id="exitOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Confirmar saída">
+          <div class="overlay-card exit-card">
+            <h2 class="overlay-title" style="color:#ff6b6b;">Sair do jogo?</h2>
+            <p class="overlay-sub">
+              O jogo está pausado. Se sair, o progresso desta fase será perdido — suas fotos, GIFs e ajustes continuam salvos.
+            </p>
+            <div class="exit-btns">
+              <button id="btnExitCancel" class="cta-btn" type="button" style="padding:11px 10px;">Continuar</button>
+              <button id="btnExitConfirm" class="exit-confirm-btn" type="button">Sair</button>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
 
     <footer id="controlsBar" class="controls">
-      <div id="dpad" class="dpad mode-cross" role="group" aria-label="Direcional">
-        <button class="dpad-btn btn-up" type="button" data-dir="up" aria-label="Cima">&#9650;</button>
-        <button class="dpad-btn btn-left" type="button" data-dir="left" aria-label="Esquerda">&#9668;</button>
-        <button class="dpad-btn btn-center" type="button" data-dir="stop" aria-label="Parar">&#9670;</button>
-        <button class="dpad-btn btn-right" type="button" data-dir="right" aria-label="Direita">&#9658;</button>
-        <button class="dpad-btn btn-down" type="button" data-dir="down" aria-label="Baixo">&#9660;</button>
+      <div id="arcadeDeck" class="arcade-deck layout-arcade" role="group" aria-label="Controles Arcade">
+        <div class="arcade-zone exit-zone">
+          <button id="btnArcadeExit" class="arcade-exit-btn" type="button" aria-label="Sair do jogo">
+            <span class="arcade-exit-dome" aria-hidden="true"></span>
+          </button>
+          <span class="arcade-label">Sair</span>
+        </div>
+
+        <div class="arcade-zone joystick-zone">
+          <div id="joystickBase" class="joystick-base" role="application" aria-label="Joystick direcional" data-dir="">
+            <span class="joy-tick joy-tick-up" aria-hidden="true"></span>
+            <span class="joy-tick joy-tick-left" aria-hidden="true"></span>
+            <span class="joy-tick joy-tick-right" aria-hidden="true"></span>
+            <span class="joy-tick joy-tick-down" aria-hidden="true"></span>
+            <div id="joystickShaft" class="joystick-shaft" aria-hidden="true"></div>
+            <div id="joystickKnob" class="joystick-knob" aria-hidden="true"></div>
+          </div>
+          <span class="arcade-label">Joystick</span>
+        </div>
+
+        <div class="arcade-zone buttons-zone">
+          <div class="arcade-dpad-wrap">
+            <span class="dir-tri tri-up" aria-hidden="true"></span>
+            <span class="dir-tri tri-left" aria-hidden="true"></span>
+            <span class="dir-tri tri-right" aria-hidden="true"></span>
+            <span class="dir-tri tri-down" aria-hidden="true"></span>
+            <div id="dpad" class="dpad" role="group" aria-label="Botões direcionais">
+              <button class="dpad-btn btn-up" type="button" data-dir="up" aria-label="Cima"></button>
+              <button class="dpad-btn btn-left" type="button" data-dir="left" aria-label="Esquerda"></button>
+              <button class="dpad-btn btn-right" type="button" data-dir="right" aria-label="Direita"></button>
+              <button class="dpad-btn btn-down" type="button" data-dir="down" aria-label="Baixo"></button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div id="victoryBar" class="victory-bar">
@@ -1387,11 +1846,11 @@
       </div>
 
       <div>
-        <span class="field-label">Layout do D-Pad</span>
+        <span class="field-label">Controles Arcade</span>
         <div class="option-pills" style="margin-top:5px;">
-          <button type="button" class="opt-pill layout-pill active" data-layout="cross">Cruz (+)</button>
-          <button type="button" class="opt-pill layout-pill" data-layout="tinverted">T Invertido</button>
-          <button type="button" class="opt-pill layout-pill" data-layout="right">Compacto</button>
+          <button type="button" class="opt-pill layout-pill active" data-layout="arcade">Completo</button>
+          <button type="button" class="opt-pill layout-pill" data-layout="joystick">Joystick</button>
+          <button type="button" class="opt-pill layout-pill" data-layout="buttons">4 Botões</button>
         </div>
       </div>
 
@@ -1460,6 +1919,7 @@
       const TOTAL_STAGES = 15;
       const TARGET_ORIG = 78;
       const TARGET_POST = 85;
+      const POST_REVEAL_SECONDS = 5;
       const INITIAL_LIVES = 3;
       const MAX_LIVES = 5;
       const IDB_NAME = "corteDouradoMediaDB";
@@ -1661,7 +2121,15 @@
       const btnRetry = document.getElementById("btnRetry");
 
       const controlsBar = document.getElementById("controlsBar");
+      const arcadeDeck = document.getElementById("arcadeDeck");
+      const btnArcadeExit = document.getElementById("btnArcadeExit");
+      const joystickBase = document.getElementById("joystickBase");
+      const joystickShaft = document.getElementById("joystickShaft");
+      const joystickKnob = document.getElementById("joystickKnob");
       const dpadEl = document.getElementById("dpad");
+      const exitOverlay = document.getElementById("exitOverlay");
+      const btnExitCancel = document.getElementById("btnExitCancel");
+      const btnExitConfirm = document.getElementById("btnExitConfirm");
       const victoryBar = document.getElementById("victoryBar");
       const victoryTitle = document.getElementById("victoryTitle");
       const victoryMeta = document.getElementById("victoryMeta");
@@ -1723,10 +2191,10 @@
         if ([45, 60, 90].includes(savedDur)) stageDuration = savedDur;
       } catch (_) {}
 
-      let controlLayout = "cross";
+      let controlLayout = "arcade";
       try {
-        const savedLayout = localStorage.getItem("corte_dourado_layout") || "cross";
-        if (["cross", "tinverted", "right"].includes(savedLayout)) controlLayout = savedLayout;
+        const savedLayout = localStorage.getItem("corte_dourado_layout") || "arcade";
+        if (["arcade", "joystick", "buttons"].includes(savedLayout)) controlLayout = savedLayout;
       } catch (_) {}
 
       let fontScale = 1;
@@ -1742,8 +2210,11 @@
       let clearArmed = false;
       let clearTimerId = null;
 
-      let gameState = "start"; // "start" | "playing" | "paused" | "victory" | "gameover"
+      let gameState = "start"; // "start" | "playing" | "post_reveal" | "paused" | "victory" | "gameover"
       let mode = "orig"; // "orig" (meta 78%) | "post" (meta 85%)
+      let postRevealTimer = 0;
+      let prevStateBeforePause = "playing";
+      let prevStateBeforeExit = "playing";
       let score = 0;
       let lives = INITIAL_LIVES;
       let timeLeft = stageDuration;
@@ -2620,7 +3091,9 @@
         waveLevel = 1;
         waitingWaveRespawn = false;
         waveRespawnTimer = 0;
+        postRevealTimer = 0;
         nextWaveCount = 2;
+        resetJoystickVisual();
 
         if (!keepStartOverlay) {
           lives = INITIAL_LIVES;
@@ -2636,9 +3109,10 @@
 
         coverCanvas.classList.remove("revealed");
         victoryBar.classList.remove("visible");
-        dpadEl.classList.remove("hidden");
+        arcadeDeck.classList.remove("hidden");
         pauseOverlay.classList.add("hidden");
         gameOverOverlay.classList.add("hidden");
+        exitOverlay.classList.add("hidden");
 
         if (keepStartOverlay) {
           gameState = "start";
@@ -2692,7 +3166,31 @@
         drawCover();
       }
 
+      function startPostReveal() {
+        gameState = "post_reveal";
+        postRevealTimer = POST_REVEAL_SECONDS;
+        grid.fill(CLAIMED);
+        pct = 100;
+        trail = [];
+        player.cutting = false;
+        heldDirs = [];
+        player.dir = null;
+        resetJoystickVisual();
+        sfxRestore();
+        flashColor = "#22d3ee";
+        flashAlpha = 0.55;
+        spawnBurst(boardW * 0.5, boardH * 0.5, "#22d3ee", 30);
+        coverCanvas.classList.add("revealed");
+        showToast(`Pós-explosão completa! Voltando em ${POST_REVEAL_SECONDS}s...`, true);
+        updateWavePill();
+        updateHud();
+        drawCover();
+      }
+
       function restoreFromPostToOriginal() {
+        postRevealTimer = 0;
+        gameState = "playing";
+        coverCanvas.classList.remove("revealed");
         sfxRestore();
         flashColor = "#ffd700";
         flashAlpha = 0.65;
@@ -2718,6 +3216,7 @@
         }
         applyCurrentBackground();
         showToast("Imagem original restaurada! Complete 78%!", false);
+        updateWavePill();
         updateHud();
         drawCover();
       }
@@ -2735,7 +3234,8 @@
         sfxVictory();
         spawnBurst(boardW * 0.5, boardH * 0.45, "#ffd700", 36);
         coverCanvas.classList.add("revealed");
-        dpadEl.classList.add("hidden");
+        arcadeDeck.classList.add("hidden");
+        resetJoystickVisual();
         victoryBar.classList.add("visible");
         victoryTitle.textContent = `F${currentStage + 1}: ${STAGE_DATA[currentStage].name}`;
         victoryMeta.textContent = `${score} pts • +${Math.round(timeLeft)}s`;
@@ -2756,7 +3256,7 @@
 
         const res = enforceSingleUnclaimedRegion(true);
         if (res.finished) {
-          if (mode === "post") restoreFromPostToOriginal();
+          if (mode === "post") startPostReveal();
           else winCurrentStage();
           return;
         }
@@ -2769,7 +3269,7 @@
         drawCover();
 
         if (mode === "post" && pct >= TARGET_POST) {
-          restoreFromPostToOriginal();
+          startPostReveal();
         } else if (mode === "orig" && pct >= TARGET_ORIG) {
           winCurrentStage();
         }
@@ -2943,6 +3443,20 @@
           pp.y -= 34 * dt;
           pp.life -= dt;
           if (pp.life <= 0) popups.splice(i, 1);
+        }
+
+        if (gameState === "post_reveal") {
+          if (mediaModal.classList.contains("hidden") &&
+              pauseOverlay.classList.contains("hidden") &&
+              exitOverlay.classList.contains("hidden")) {
+            postRevealTimer -= dt;
+            updateWavePill();
+            updateHud();
+            if (postRevealTimer <= 0) {
+              restoreFromPostToOriginal();
+            }
+          }
+          return;
         }
 
         if (gameState !== "playing") return;
@@ -3121,7 +3635,7 @@
         coverCtx.globalAlpha = 1;
         coverCtx.clearRect(0, 0, boardW, boardH);
 
-        if (gameState === "victory") return;
+        if (gameState === "victory" || postRevealTimer > 0) return;
 
         // Fundo metálico escuro apenas nas células UNCLAIMED
         coverCtx.fillStyle = mode === "post" ? "rgba(8, 16, 28, 0.90)" : "rgba(15, 14, 13, 0.90)";
@@ -3200,6 +3714,7 @@
           fxCtx.restore();
         }
 
+        if (postRevealTimer <= 0) {
         // 1. FAÍSCAS RANDÔMICAS (vermelho-coral com rastro)
         const spR = Math.max(5.5, Math.min(cellW, cellH) * 0.92);
         for (let i = 0; i < sparks.length; i++) {
@@ -3289,6 +3804,8 @@
           fxCtx.restore();
         }
 
+        }
+
         // Raios da explosão
         if (bolts.length > 0) {
           fxCtx.save();
@@ -3376,7 +3893,10 @@
       }
 
       function updateWavePill() {
-        if (gameState === "playing" && waitingWaveRespawn) {
+        if (gameState === "post_reveal") {
+          wavePill.textContent = `Voltando à original em ${Math.max(1, Math.ceil(postRevealTimer))}s`;
+          wavePill.classList.add("visible");
+        } else if (gameState === "playing" && waitingWaveRespawn) {
           wavePill.textContent = `Nova onda (${nextWaveCount} pat.) em ${Math.max(1, Math.ceil(waveRespawnTimer))}s`;
           wavePill.classList.add("visible");
         } else {
@@ -3393,12 +3913,20 @@
         hudArea.textContent = `${pct}%/${isPost ? TARGET_POST : TARGET_ORIG}%`;
         hudArea.classList.toggle("cyan", isPost);
 
-        const secs = Math.max(0, Math.ceil(timeLeft));
-        hudTimerLabel.textContent = isPost ? "RECUP." : "TEMPO";
-        hudTimer.textContent = `${secs}s`;
-        hudTimer.classList.remove("warn", "danger");
-        if (secs <= 6) hudTimer.classList.add("danger");
-        else if (secs <= 12) hudTimer.classList.add("warn");
+        if (gameState === "post_reveal") {
+          const rSecs = Math.max(1, Math.ceil(postRevealTimer));
+          hudTimerLabel.textContent = "REVEL.";
+          hudTimer.textContent = `${rSecs}s`;
+          hudTimer.classList.remove("warn", "danger");
+          hudTimer.classList.add("cyan");
+        } else {
+          const secs = Math.max(0, Math.ceil(timeLeft));
+          hudTimerLabel.textContent = isPost ? "RECUP." : "TEMPO";
+          hudTimer.textContent = `${secs}s`;
+          hudTimer.classList.remove("warn", "danger", "cyan");
+          if (secs <= 6) hudTimer.classList.add("danger");
+          else if (secs <= 12) hudTimer.classList.add("warn");
+        }
 
         renderHearts();
       }
@@ -3408,19 +3936,11 @@
       }
 
       function applyControlLayout(layout) {
-        controlLayout = ["cross", "tinverted", "right"].includes(layout) ? layout : "cross";
+        controlLayout = ["arcade", "joystick", "buttons"].includes(layout) ? layout : "arcade";
         try { localStorage.setItem("corte_dourado_layout", controlLayout); } catch (_) {}
-        controlsBar.classList.remove("layout-right", "layout-tinverted");
-        dpadEl.classList.remove("mode-cross", "mode-tinverted", "mode-right");
-        if (controlLayout === "tinverted") {
-          controlsBar.classList.add("layout-tinverted");
-          dpadEl.classList.add("mode-tinverted");
-        } else if (controlLayout === "right") {
-          controlsBar.classList.add("layout-right");
-          dpadEl.classList.add("mode-right");
-        } else {
-          dpadEl.classList.add("mode-cross");
-        }
+        arcadeDeck.classList.remove("layout-arcade", "layout-joystick", "layout-buttons");
+        arcadeDeck.classList.add(`layout-${controlLayout}`);
+        resetJoystickVisual();
         layoutPills.forEach((p) => p.classList.toggle("active", p.dataset.layout === controlLayout));
       }
 
@@ -3536,9 +4056,13 @@
 
       let prevStateBeforeModal = "start";
       function openMediaModal() {
+        if (!exitOverlay.classList.contains("hidden")) return;
         prevStateBeforeModal = gameState;
-        if (gameState === "playing") {
+        if (gameState === "playing" || gameState === "post_reveal") {
           gameState = "paused";
+          heldDirs = [];
+          player.dir = null;
+          resetJoystickVisual();
         }
         selectedModalStage = currentStage;
         clearArmed = false;
@@ -3550,20 +4074,73 @@
 
       function closeMediaModal() {
         mediaModal.classList.add("hidden");
-        if (prevStateBeforeModal === "playing" && gameState === "paused" && pauseOverlay.classList.contains("hidden")) {
-          gameState = "playing";
+        if (pauseOverlay.classList.contains("hidden") && exitOverlay.classList.contains("hidden")) {
+          if (prevStateBeforeModal === "playing" && gameState === "paused") {
+            gameState = "playing";
+          } else if (prevStateBeforeModal === "post_reveal" && gameState === "paused") {
+            gameState = "post_reveal";
+          }
         }
       }
 
       function togglePause() {
-        if (gameState === "playing") {
+        if (!exitOverlay.classList.contains("hidden")) return;
+        if (gameState === "playing" || gameState === "post_reveal") {
+          prevStateBeforePause = gameState;
           gameState = "paused";
+          heldDirs = [];
+          player.dir = null;
+          resetJoystickVisual();
           pauseMeta.textContent = `Fase ${currentStage + 1}/${TOTAL_STAGES} • ${score} pts`;
           pauseOverlay.classList.remove("hidden");
-        } else if (gameState === "paused") {
-          gameState = "playing";
+        } else if (gameState === "paused" && mediaModal.classList.contains("hidden")) {
+          gameState = prevStateBeforePause === "post_reveal" ? "post_reveal" : "playing";
           pauseOverlay.classList.add("hidden");
         }
+      }
+
+      function openExitConfirm() {
+        if (gameState === "start") return;
+        if (!exitOverlay.classList.contains("hidden")) return;
+        const wasModalOpen = mediaModal && !mediaModal.classList.contains("hidden");
+        if (wasModalOpen) {
+          mediaModal.classList.add("hidden");
+          prevStateBeforeExit = (prevStateBeforeModal === "playing" || prevStateBeforeModal === "post_reveal")
+            ? prevStateBeforeModal
+            : gameState;
+        } else {
+          prevStateBeforeExit = gameState;
+        }
+        if (gameState === "playing" || gameState === "post_reveal") {
+          gameState = "paused";
+        }
+        heldDirs = [];
+        player.dir = null;
+        resetJoystickVisual();
+        dpadBtns.forEach((b) => b.classList.remove("active"));
+        activePointers.clear();
+        exitOverlay.classList.remove("hidden");
+      }
+
+      function cancelExitConfirm() {
+        exitOverlay.classList.add("hidden");
+        gameState = (prevStateBeforeExit === "playing" || prevStateBeforeExit === "post_reveal") &&
+          !pauseOverlay.classList.contains("hidden")
+          ? "paused"
+          : prevStateBeforeExit;
+        updateHud();
+      }
+
+      function confirmExitGame() {
+        exitOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+        heldDirs = [];
+        player.dir = null;
+        resetJoystickVisual();
+        score = 0;
+        lives = INITIAL_LIVES;
+        loadStage(0, true);
       }
 
       /* =====================================================================
@@ -3588,6 +4165,97 @@
         if (heldDirs.length > 0) player.dir = heldDirs[heldDirs.length - 1];
         else player.dir = null;
       }
+
+      // Joystick arcade (4 direções com trava, haste articulada e retorno ao centro)
+      let joyPointerId = null;
+      let joyCurrentDir = null;
+
+      function updateJoystickVisual(ox, oy, dir) {
+        if (!joystickKnob || !joystickShaft || !joystickBase) return;
+        joystickKnob.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0)`;
+        const dist = Math.hypot(ox, oy);
+        if (dist > 0.5) {
+          const deg = (Math.atan2(oy, ox) * 180) / Math.PI - 90;
+          joystickShaft.style.height = `${dist.toFixed(1)}px`;
+          joystickShaft.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+        } else {
+          joystickShaft.style.height = "0px";
+        }
+        joystickBase.dataset.dir = dir || "";
+      }
+
+      function resetJoystickVisual() {
+        joyPointerId = null;
+        if (joyCurrentDir) {
+          releaseHeldDir(joyCurrentDir);
+          joyCurrentDir = null;
+        }
+        if (joystickBase) joystickBase.classList.remove("dragging");
+        updateJoystickVisual(0, 0, "");
+      }
+
+      function handleJoystickMove(clientX, clientY) {
+        if (!joystickBase) return;
+        const rect = joystickBase.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        const maxTravel = Math.max(16, Math.min(28, rect.width * 0.27));
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        const clamped = Math.min(dist, maxTravel);
+        const angle = dist > 0.001 ? Math.atan2(dy, dx) : 0;
+        const ox = Math.cos(angle) * clamped;
+        const oy = Math.sin(angle) * clamped;
+
+        const deadzone = Math.max(9, rect.width * 0.13);
+        let dir = null;
+        if (dist >= deadzone) {
+          if (Math.abs(dx) > Math.abs(dy)) dir = dx > 0 ? "right" : "left";
+          else dir = dy > 0 ? "down" : "up";
+        }
+
+        if (dir !== joyCurrentDir) {
+          if (joyCurrentDir) releaseHeldDir(joyCurrentDir);
+          joyCurrentDir = dir;
+          if (dir) pushHeldDir(dir);
+        }
+        updateJoystickVisual(ox, oy, dir);
+      }
+
+      if (joystickBase) {
+        joystickBase.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (joyPointerId !== null) return;
+          ensureAudio();
+          joyPointerId = e.pointerId;
+          joystickBase.classList.add("dragging");
+          joystickBase.setPointerCapture && joystickBase.setPointerCapture(e.pointerId);
+          handleJoystickMove(e.clientX, e.clientY);
+        });
+        joystickBase.addEventListener("pointermove", (e) => {
+          if (e.pointerId !== joyPointerId) return;
+          e.preventDefault();
+          handleJoystickMove(e.clientX, e.clientY);
+        });
+        const endJoystick = (e) => {
+          if (e.pointerId !== joyPointerId) return;
+          resetJoystickVisual();
+        };
+        joystickBase.addEventListener("pointerup", endJoystick);
+        joystickBase.addEventListener("pointercancel", endJoystick);
+        joystickBase.addEventListener("lostpointercapture", endJoystick);
+      }
+
+      // Botão vermelho grande SAIR
+      if (btnArcadeExit) {
+        btnArcadeExit.addEventListener("click", () => {
+          ensureAudio();
+          openExitConfirm();
+        });
+      }
+      if (btnExitCancel) btnExitCancel.addEventListener("click", cancelExitConfirm);
+      if (btnExitConfirm) btnExitConfirm.addEventListener("click", confirmExitGame);
 
       const dpadBtns = Array.from(dpadEl.querySelectorAll(".dpad-btn"));
       dpadBtns.forEach((btn) => {
@@ -3647,8 +4315,12 @@
             ensureAudio();
             if (!e.repeat) pushHeldDir(keyMap[e.key]);
           }
+        } else if (e.key === "Escape") {
+          if (!exitOverlay.classList.contains("hidden")) cancelExitConfirm();
+          else if (!mediaModal.classList.contains("hidden")) closeMediaModal();
+          else if (gameState !== "start") openExitConfirm();
         } else if (e.key === "p" || e.key === "P") {
-          if (mediaModal.classList.contains("hidden")) togglePause();
+          if (mediaModal.classList.contains("hidden") && exitOverlay.classList.contains("hidden")) togglePause();
         } else if (e.key === "m" || e.key === "M") {
           soundEnabled = !soundEnabled;
           updateSoundButton();
@@ -3877,9 +4549,6 @@
         }
       });
 
-      /* =====================================================================
-       * INICIALIZAÇÃO SEGURA
-       * ===================================================================== */
       /* =====================================================================
        * PWA: INSTALAÇÃO E SERVICE WORKER OFFLINE
        * ===================================================================== */
