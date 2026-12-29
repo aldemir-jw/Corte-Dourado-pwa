@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Corte Dourado" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="description" content="Jogo arcade de corte e captura de área com 15 fases, suporte a GIFs animados, controle de fonte e modo offline." />
+  <meta name="description" content="Jogo arcade de corte e captura de área com 51 fases, suporte a GIFs animados, controle de fonte e modo offline." />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
@@ -1696,7 +1696,7 @@
       <div class="hud-stats">
         <div id="stagePickerBtn" class="stat stat-picker" role="button" tabindex="0" aria-label="Escolher fase e mídia">
           <span class="stat-label">FASE &#9662;</span>
-          <span id="hudStage" class="stat-value gold">F1/15</span>
+          <span id="hudStage" class="stat-value gold">F1/51</span>
         </div>
         <div class="stat">
           <span class="stat-label">
@@ -1753,7 +1753,7 @@
         <div id="pauseOverlay" class="overlay hidden">
           <div class="overlay-card">
             <h2 class="overlay-title">Pausado</h2>
-            <p id="pauseMeta" class="overlay-sub">Fase 1/15 • 0 pts</p>
+            <p id="pauseMeta" class="overlay-sub">Fase 1/51 • 0 pts</p>
             <button id="btnResume" class="cta-btn" type="button">Continuar</button>
             <button id="btnRestartStage" class="secondary-btn" style="width:100%;" type="button">Reiniciar fase</button>
           </div>
@@ -1763,7 +1763,7 @@
         <div id="gameOverOverlay" class="overlay hidden">
           <div class="overlay-card">
             <h2 class="overlay-title" style="color:var(--danger);">Fim de Jogo</h2>
-            <p id="gameOverMeta" class="overlay-sub">Fase 1/15 • 0 pts</p>
+            <p id="gameOverMeta" class="overlay-sub">Fase 1/51 • 0 pts</p>
             <button id="btnRetry" class="cta-btn" type="button">Tentar Novamente</button>
           </div>
         </div>
@@ -1838,17 +1838,17 @@
   <div id="mediaModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Fases e Mídia">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 class="modal-title">Fases e Mídia (1 a 15)</h2>
+        <h2 class="modal-title">Fases e Mídia (1 a 51)</h2>
         <button id="btnCloseModal" class="icon-btn" type="button" aria-label="Fechar">&#10005;</button>
       </div>
 
       <div class="summary-strip">
-        <span id="summaryOrig" class="summary-pill">Originais: 0/15</span>
-        <span id="summaryAlt" class="summary-pill cyan">Pós-Explosão: 0/15</span>
+        <span id="summaryOrig" class="summary-pill">Originais: 0/51</span>
+        <span id="summaryAlt" class="summary-pill cyan">Pós-Explosão: 0/51</span>
       </div>
 
       <div>
-        <span class="field-label">Toque em uma fase (1 a 15)</span>
+        <span class="field-label">Toque em uma fase (1 a 51)</span>
         <div id="stageGrid" class="stage-grid"></div>
         <p class="support-note" style="margin-top:4px;">O = Original personalizada • P = Pós-Explosão • G = GIF animado</p>
       </div>
@@ -1939,7 +1939,7 @@
             <button type="button" class="opt-pill font-pill" data-scale="1.15">115%</button>
             <button type="button" class="opt-pill font-pill" data-scale="1.3">130%</button>
           </div>
-          <div id="fontScalePreview" class="font-preview-line">Prévia: Fase 1/15 • 78% • 45s</div>
+          <div id="fontScalePreview" class="font-preview-line">Prévia: Fase 1/51 • 79% • 45s</div>
           <p class="support-note" style="text-align:left;">No APK Android, o zoom automático do sistema fica travado em 100% para que apenas este controle ajuste o texto sem quebrar a tela.</p>
         </div>
       </div>
@@ -1990,10 +1990,10 @@
       const CLAIMED = 1;
       const TRAIL = 2;
       const TOTAL_INTERIOR = (COLS - 2) * (ROWS - 2);
-      const TOTAL_STAGES = 15;
-      const TARGET_ORIG = 78;
-      const TARGET_POST = 85;
-      const POST_REVEAL_SECONDS = 5;
+      const TOTAL_STAGES = 51;
+      const TARGET_ORIG = 79;
+      const TARGET_POST = 89;
+      const POST_REVEAL_SECONDS = 10;
       const INITIAL_LIVES = 3;
       const MAX_LIVES = 5;
       const IDB_NAME = "corteDouradoMediaDB";
@@ -2014,7 +2014,43 @@
         { name: "Savana Crepuscular", bg1: "#3b1518", bg2: "#b45309", ac: "#fde68a", ac2: "#f97316", kind: "sun", alt1: "#0d1321", alt2: "#1d2d44", altAc: "#7dd3fc" },
         { name: "Floresta Mística", bg1: "#091c18", bg2: "#047857", ac: "#6ee7b7", ac2: "#fef08a", kind: "crystal", alt1: "#10101c", alt2: "#241933", altAc: "#38bdf8" },
         { name: "Nebulosa Rubi", bg1: "#24071e", bg2: "#9d174d", ac: "#fbcfe8", ac2: "#ffd700", kind: "planet", alt1: "#071019", alt2: "#0e293b", altAc: "#22d3ee" },
-        { name: "Coroa Suprema", bg1: "#1c1506", bg2: "#854d0e", ac: "#ffd700", ac2: "#fffbeb", kind: "crown", alt1: "#060b14", alt2: "#172554", altAc: "#38bdf8" }
+        { name: "Coroa Suprema", bg1: "#1c1506", bg2: "#854d0e", ac: "#ffd700", ac2: "#fffbeb", kind: "crown", alt1: "#060b14", alt2: "#172554", altAc: "#38bdf8" },
+        { name: "Oásis Dourado", bg1: "#0b2b26", bg2: "#0f766e", ac: "#fde047", ac2: "#5eead4", kind: "waves", alt1: "#08121c", alt2: "#1b2838", altAc: "#38bdf8" },
+        { name: "Eclipse Rubi", bg1: "#1c0814", bg2: "#7f1d1d", ac: "#fbbf24", ac2: "#fda4af", kind: "planet", alt1: "#070b14", alt2: "#1f1224", altAc: "#ff4b6e" },
+        { name: "Palácio de Âmbar", bg1: "#2b1806", bg2: "#b45309", ac: "#fef08a", ac2: "#d4af37", kind: "temple", alt1: "#0a1019", alt2: "#1d2939", altAc: "#22d3ee" },
+        { name: "Cúpula Violeta", bg1: "#170b2b", bg2: "#6d28d9", ac: "#e9d5ff", ac2: "#ffd700", kind: "vitral", alt1: "#071019", alt2: "#192638", altAc: "#38bdf8" },
+        { name: "Rodovia Retrô", bg1: "#120826", bg2: "#831843", ac: "#22d3ee", ac2: "#facc15", kind: "grid", alt1: "#060911", alt2: "#141c2b", altAc: "#fb7185" },
+        { name: "Cânion Solar", bg1: "#3b170b", bg2: "#c2410c", ac: "#fde68a", ac2: "#fb923c", kind: "dunes", alt1: "#0c0f16", alt2: "#231a29", altAc: "#38bdf8" },
+        { name: "Boreal Esmeralda", bg1: "#061d24", bg2: "#047857", ac: "#6ee7b7", ac2: "#a7f3d0", kind: "aurora", alt1: "#080c16", alt2: "#1a1f36", altAc: "#f43f5e" },
+        { name: "Magma Imperial", bg1: "#1e0705", bg2: "#991b1b", ac: "#facc15", ac2: "#f97316", kind: "lava", alt1: "#070d17", alt2: "#18283c", altAc: "#22d3ee" },
+        { name: "Metrópole Dourada", bg1: "#0c0f24", bg2: "#1e3a8a", ac: "#ffd700", ac2: "#38bdf8", kind: "city", alt1: "#0c0916", alt2: "#291433", altAc: "#fb7185" },
+        { name: "Prisma Glacial", bg1: "#081c30", bg2: "#0284c7", ac: "#e0f2fe", ac2: "#7dd3fc", kind: "crystal", alt1: "#090f1a", alt2: "#1e293b", altAc: "#22d3ee" },
+        { name: "Alvorada Bronze", bg1: "#2c140e", bg2: "#d97706", ac: "#fef3c7", ac2: "#f59e0b", kind: "sun", alt1: "#0a1320", alt2: "#1b2c42", altAc: "#38bdf8" },
+        { name: "Órbita Safira", bg1: "#071029", bg2: "#1d4ed8", ac: "#93c5fd", ac2: "#ffd700", kind: "planet", alt1: "#0a0a16", alt2: "#2b1024", altAc: "#ff4b6e" },
+        { name: "Santuário Real", bg1: "#1a1407", bg2: "#713f12", ac: "#ffd700", ac2: "#fffbeb", kind: "crown", alt1: "#070d18", alt2: "#172554", altAc: "#38bdf8" },
+        { name: "Maré Turquesa", bg1: "#052026", bg2: "#0e7490", ac: "#a5f3fc", ac2: "#fde047", kind: "waves", alt1: "#0a1220", alt2: "#182b3e", altAc: "#fb7185" },
+        { name: "Rosácea Cobre", bg1: "#241118", bg2: "#7c2d12", ac: "#fed7aa", ac2: "#d4af37", kind: "vitral", alt1: "#08131a", alt2: "#16303d", altAc: "#22d3ee" },
+        { name: "Noite Synthwave", bg1: "#16062b", bg2: "#a21caf", ac: "#22d3ee", ac2: "#f472b6", kind: "grid", alt1: "#050912", alt2: "#171d2e", altAc: "#38bdf8" },
+        { name: "Dunas de Ouro", bg1: "#361e09", bg2: "#ca8a04", ac: "#fef9c3", ac2: "#facc15", kind: "dunes", alt1: "#101018", alt2: "#281b2a", altAc: "#f43f5e" },
+        { name: "Pagode Celeste", bg1: "#082026", bg2: "#0f766e", ac: "#fde047", ac2: "#99f6e4", kind: "temple", alt1: "#0e0c18", alt2: "#2a1428", altAc: "#22d3ee" },
+        { name: "Vórtice Ártico", bg1: "#061529", bg2: "#3730a3", ac: "#34d399", ac2: "#c4b5fd", kind: "aurora", alt1: "#0a0d16", alt2: "#1d223b", altAc: "#fb7185" },
+        { name: "Cratera de Fogo", bg1: "#1c0508", bg2: "#b91c1c", ac: "#fbbf24", ac2: "#fb7185", kind: "lava", alt1: "#070c16", alt2: "#16263b", altAc: "#38bdf8" },
+        { name: "Torre Horizonte", bg1: "#090b1f", bg2: "#4338ca", ac: "#38bdf8", ac2: "#fde047", kind: "city", alt1: "#110a1a", alt2: "#2f1138", altAc: "#f43f5e" },
+        { name: "Gema Carmesim", bg1: "#260818", bg2: "#be123c", ac: "#fecdd3", ac2: "#ffd700", kind: "crystal", alt1: "#08101c", alt2: "#1e293b", altAc: "#22d3ee" },
+        { name: "Poente Coral", bg1: "#331026", bg2: "#e11d48", ac: "#fde68a", ac2: "#fb923c", kind: "sun", alt1: "#0a1220", alt2: "#1c2d45", altAc: "#7dd3fc" },
+        { name: "Anel de Jade", bg1: "#051f18", bg2: "#059669", ac: "#a7f3d0", ac2: "#ffd700", kind: "planet", alt1: "#090d18", alt2: "#25142b", altAc: "#ff4b6e" },
+        { name: "Arco de Ouro", bg1: "#1f1608", bg2: "#92400e", ac: "#fde047", ac2: "#f5eac2", kind: "vitral", alt1: "#0a151c", alt2: "#173240", altAc: "#22d3ee" },
+        { name: "Grade Elétrica", bg1: "#0a1026", bg2: "#0369a1", ac: "#22d3ee", ac2: "#fde047", kind: "grid", alt1: "#080b14", alt2: "#182032", altAc: "#fb7185" },
+        { name: "Siroco Dourado", bg1: "#381808", bg2: "#ea580c", ac: "#fef08a", ac2: "#fdba74", kind: "dunes", alt1: "#0d1019", alt2: "#241d2c", altAc: "#38bdf8" },
+        { name: "Lago Espelhado", bg1: "#041c24", bg2: "#0284c7", ac: "#bae6fd", ac2: "#ffd700", kind: "waves", alt1: "#08121f", alt2: "#142b3d", altAc: "#fb7185" },
+        { name: "Cidadela Alta", bg1: "#0b1a14", bg2: "#166534", ac: "#fde047", ac2: "#bbf7d0", kind: "temple", alt1: "#0f0d19", alt2: "#2a1426", altAc: "#22d3ee" },
+        { name: "Coroa Eterna", bg1: "#1a1305", bg2: "#a16207", ac: "#ffd700", ac2: "#ffffff", kind: "crown", alt1: "#060b14", alt2: "#1e293b", altAc: "#38bdf8" },
+        { name: "Círculo de Fogo", bg1: "#1f1608", bg2: "#92400e", ac: "#fde047", ac2: "#f5eac2", kind: "vitral", alt1: "#0a151c", alt2: "#173240", altAc: "#22d3ee" },
+        { name: "Cerca Eletrificada", bg1: "#0a1026", bg2: "#0369a1", ac: "#22d3ee", ac2: "#fde047", kind: "grid", alt1: "#080b14", alt2: "#182032", altAc: "#fb7185" },
+        { name: "Frente Quente", bg1: "#381808", bg2: "#ea580c", ac: "#fef08a", ac2: "#fdba74", kind: "dunes", alt1: "#0d1019", alt2: "#241d2c", altAc: "#38bdf8" },
+        { name: "Lagoa Espelhada", bg1: "#041c24", bg2: "#0284c7", ac: "#bae6fd", ac2: "#ffd700", kind: "waves", alt1: "#08121f", alt2: "#142b3d", altAc: "#fb7185" },
+        { name: "Cidade Alta", bg1: "#0b1a14", bg2: "#166534", ac: "#fde047", ac2: "#bbf7d0", kind: "city", alt1: "#0f0d19", alt2: "#2a1426", altAc: "#22d3ee" },
+        { name: "Coroa Infinita", bg1: "#1a1305", bg2: "#a16207", ac: "#ffd700", ac2: "#ffffff", kind: "crown", alt1: "#060b14", alt2: "#1e293b", altAc: "#38bdf8" }
       ];
 
       function buildStageSvgUri(i, isAlt) {
@@ -4093,8 +4129,8 @@
           if (customOrig[i]) { origCount++; if (customOrig[i].isGif) origGifs++; }
           if (customAlt[i]) { altCount++; if (customAlt[i].isGif) altGifs++; }
         }
-        summaryOrig.textContent = `Originais: ${origCount}/15${origGifs ? ` (${origGifs}G)` : ""}`;
-        summaryAlt.textContent = `Pós-Explosão: ${altCount}/15${altGifs ? ` (${altGifs}G)` : ""}`;
+        summaryOrig.textContent = `Originais: ${origCount}/51${origGifs ? ` (${origGifs}G)` : ""}`;
+        summaryAlt.textContent = `Pós-Explosão: ${altCount}/51${altGifs ? ` (${altGifs}G)` : ""}`;
 
         // Grade 1-15
         stageGridEl.innerHTML = "";
