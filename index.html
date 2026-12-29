@@ -1511,6 +1511,19 @@
       line-height: 1.35;
     }
 
+    /* LIMPAR MÍDIAS POR TIPO */
+    .clear-media-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .clear-media-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
     /* BLOCO PWA */
     .pwa-box {
       background: #0e0e0f;
@@ -1558,6 +1571,7 @@
     .pwa-btn-row > button {
       flex: 1;
     }
+
     /* CORREÇÃO MOBILE: fixa a tela na área visível e evita corte embaixo */
     html, body {
       position: fixed;
@@ -1587,8 +1601,8 @@
     }
 
     .arcade-dpad-wrap {
-      width: 118px;
-      height: 118px;
+      width: 126px;
+      height: 126px;
       padding: 10px;
       box-sizing: border-box;
     }
@@ -1601,6 +1615,16 @@
     .dpad-btn {
       width: 34px;
       height: 34px;
+    }
+
+    @media (min-width: 400px) {
+      .arcade-deck { padding: 0 6px; }
+      .arcade-exit-btn { width: 62px; height: 62px; }
+      .arcade-exit-dome { width: 47px; height: 47px; }
+      .joystick-base { --joy-max: 21px; width: 78px; height: 78px; }
+      .joystick-knob { width: 42px; height: 42px; }
+      .arcade-dpad-wrap { width: 140px; height: 140px; padding: 10px; }
+      .dpad-btn { width: 38px; height: 38px; }
     }
 
     /* TABLET RETRATO */
@@ -1620,8 +1644,8 @@
       .arcade-exit-dome { width: 72px; height: 72px; }
       .joystick-base { --joy-max: 26px; width: 108px; height: 108px; }
       .joystick-knob { width: 58px; height: 58px; }
-      .arcade-dpad-wrap { width: 158px; height: 158px; }
-      .dpad-btn { width: 50px; height: 50px; }
+      .arcade-dpad-wrap { width: 174px; height: 174px; padding: 12px; }
+      .dpad-btn { width: 48px; height: 48px; }
       .arcade-label { font-size: calc(12px * var(--hud-scale)); }
       .modal-card { max-width: 560px; padding: 16px 18px; }
     }
@@ -1661,8 +1685,8 @@
       .arcade-exit-dome { width: 60px; height: 60px; }
       .joystick-base { --joy-max: 24px; width: 98px; height: 98px; }
       .joystick-knob { width: 52px; height: 52px; }
-      .arcade-dpad-wrap { width: 144px; height: 144px; }
-      .dpad-btn { width: 46px; height: 46px; }
+      .arcade-dpad-wrap { width: 162px; height: 162px; padding: 11px; }
+      .dpad-btn { width: 45px; height: 45px; }
     }
   </style>
 </head>
@@ -1932,7 +1956,13 @@
         <p id="pwaHintText" class="support-note" style="text-align:left;">Funciona offline após abrir online uma vez (HTTPS ou localhost).</p>
       </div>
 
-      <button id="btnClearAllMedia" class="secondary-btn danger" type="button">Limpar todas as mídias</button>
+      <div class="clear-media-group">
+        <div class="clear-media-row">
+          <button id="btnClearOrigMedia" class="secondary-btn danger" type="button">Limpar só Originais</button>
+          <button id="btnClearAltMedia" class="secondary-btn danger" type="button">Limpar só Pós-Explosão</button>
+        </div>
+        <button id="btnClearAllMedia" class="secondary-btn danger" type="button">Limpar todas as mídias</button>
+      </div>
 
       <div class="modal-footer-btns">
         <button id="btnJumpStage" class="secondary-btn" type="button">Ir para fase</button>
@@ -2208,6 +2238,8 @@
       const importProgressWrap = document.getElementById("importProgressWrap");
       const importProgressFill = document.getElementById("importProgressFill");
       const importProgressText = document.getElementById("importProgressText");
+      const btnClearOrigMedia = document.getElementById("btnClearOrigMedia");
+      const btnClearAltMedia = document.getElementById("btnClearAltMedia");
       const btnClearAllMedia = document.getElementById("btnClearAllMedia");
 
       const timePills = Array.from(document.querySelectorAll(".time-pill"));
@@ -2251,7 +2283,7 @@
       let selectedModalStage = 0;
       let activeBoardKind = "alt"; // "alt" = Placa Pós-Explosão (padrão) | "orig"
       let batchCursor = { orig: 0, alt: 0 };
-      let clearArmed = false;
+      let clearArmedKind = null; // "orig" | "alt" | "all" | null
       let clearTimerId = null;
 
       let gameState = "start"; // "start" | "playing" | "post_reveal" | "paused" | "victory" | "gameover"
@@ -3149,9 +3181,9 @@
         snapPlayerToActiveBorder();
         spawnSparks();
         spawnPatrollerWave(1, false);
+        drawCover();
+        hideCoverRevealInstant();
         applyCurrentBackground();
-
-        coverCanvas.classList.remove("revealed");
         victoryBar.classList.remove("visible");
         arcadeDeck.classList.remove("hidden");
         pauseOverlay.classList.add("hidden");
@@ -3199,6 +3231,8 @@
           if (patrollers.length > 0) {
             spawnPatrollerWave(patrollers.length, true);
           }
+          drawCover();
+          hideCoverRevealInstant();
           applyCurrentBackground();
           showToast("EXPLOSÃO! Complete 85% para restaurar a original!", true);
         } else {
@@ -3208,6 +3242,13 @@
         timeLeft = stageDuration;
         updateHud();
         drawCover();
+      }
+
+      function hideCoverRevealInstant() {
+        coverCanvas.style.transition = "none";
+        coverCanvas.classList.remove("revealed");
+        void coverCanvas.offsetWidth;
+        coverCanvas.style.transition = "";
       }
 
       function startPostReveal() {
@@ -3234,7 +3275,7 @@
       function restoreFromPostToOriginal() {
         postRevealTimer = 0;
         gameState = "playing";
-        coverCanvas.classList.remove("revealed");
+        hideCoverRevealInstant();
         sfxRestore();
         flashColor = "#ffd700";
         flashAlpha = 0.65;
@@ -3391,7 +3432,19 @@
             sfxBump();
           }
         } else {
-          if (cellVal === UNCLAIMED) {
+          const isBackToStart = trail.length === 1 && nx === player.cutStartX && ny === player.cutStartY;
+          const isBackAlongTrail = trail.length >= 2 && nx === trail[trail.length - 2].x && ny === trail[trail.length - 2].y;
+
+          if (isBackToStart || isBackAlongTrail) {
+            const popped = trail.pop();
+            grid[idx(popped.x, popped.y)] = UNCLAIMED;
+            player.x = nx;
+            player.y = ny;
+            if (isBackToStart) {
+              player.cutting = false;
+            }
+            drawCover();
+          } else if (cellVal === UNCLAIMED) {
             grid[idx(nx, ny)] = TRAIL;
             trail.push({ x: nx, y: ny });
             player.x = nx;
@@ -3681,23 +3734,32 @@
 
         if (gameState === "victory" || postRevealTimer > 0) return;
 
-        // Fundo metálico escuro apenas nas células UNCLAIMED
-        coverCtx.fillStyle = mode === "post" ? "rgba(8, 16, 28, 0.90)" : "rgba(15, 14, 13, 0.90)";
+        // Cobertura 100% opaca (inclui as bordas externas enquanto o interior vizinho não for limpo)
+        const isCellCovered = (x, y) => {
+          const ix = Math.max(1, Math.min(COLS - 2, x));
+          const iy = Math.max(1, Math.min(ROWS - 2, y));
+          return grid[idx(ix, iy)] !== CLAIMED;
+        };
+
+        coverCtx.fillStyle = mode === "post" ? "#040910" : "#050504";
         for (let y = 0; y < ROWS; y++) {
-          const rowOff = y * COLS;
           let runStart = -1;
           for (let x = 0; x <= COLS; x++) {
-            const isDark = x < COLS && (grid[rowOff + x] === UNCLAIMED || grid[rowOff + x] === TRAIL);
+            const isDark = x < COLS && isCellCovered(x, y);
             if (isDark && runStart < 0) runStart = x;
             else if (!isDark && runStart >= 0) {
-              coverCtx.fillRect(runStart * cellW, y * cellH, (x - runStart) * cellW + 0.6, cellH + 0.6);
+              const px0 = runStart === 0 ? -1 : Math.floor(runStart * cellW);
+              const px1 = x === COLS ? Math.ceil(boardW) + 1 : Math.ceil(x * cellW);
+              const py0 = y === 0 ? -1 : Math.floor(y * cellH);
+              const py1 = y === ROWS - 1 ? Math.ceil(boardH) + 1 : Math.ceil((y + 1) * cellH);
+              coverCtx.fillRect(px0, py0, px1 - px0, py1 - py0);
               runStart = -1;
             }
           }
         }
 
-        // Grade sutil interna para referência visual
-        coverCtx.fillStyle = mode === "post" ? "rgba(34, 211, 238, 0.16)" : "rgba(212, 175, 55, 0.16)";
+        // Grade sutil interna para referência visual (desenhada sobre o fundo opaco)
+        coverCtx.fillStyle = mode === "post" ? "rgba(34, 211, 238, 0.15)" : "rgba(212, 175, 55, 0.15)";
         for (let y = 2; y < ROWS - 1; y += 3) {
           for (let x = 2; x < COLS - 1; x += 3) {
             if (grid[idx(x, y)] === UNCLAIMED) {
@@ -4109,14 +4171,13 @@
           resetJoystickVisual();
         }
         selectedModalStage = currentStage;
-        clearArmed = false;
-        btnClearAllMedia.classList.remove("armed");
-        btnClearAllMedia.textContent = "Limpar todas as mídias";
+        resetClearButtons();
         refreshMediaModal();
         mediaModal.classList.remove("hidden");
       }
 
       function closeMediaModal() {
+        resetClearButtons();
         mediaModal.classList.add("hidden");
         if (pauseOverlay.classList.contains("hidden") && exitOverlay.classList.contains("hidden")) {
           if (prevStateBeforeModal === "playing" && gameState === "paused") {
@@ -4524,36 +4585,84 @@
         showToast("Fila individual resetada para F1.", false);
       });
 
-      btnClearAllMedia.addEventListener("click", async () => {
-        if (!clearArmed) {
-          clearArmed = true;
-          btnClearAllMedia.classList.add("armed");
-          btnClearAllMedia.textContent = "Toque novamente para confirmar!";
-          if (clearTimerId) clearTimeout(clearTimerId);
-          clearTimerId = setTimeout(() => {
-            clearArmed = false;
-            btnClearAllMedia.classList.remove("armed");
-            btnClearAllMedia.textContent = "Limpar todas as mídias";
-          }, 4000);
+      const CLEAR_BTN_LABELS = {
+        orig: "Limpar só Originais",
+        alt: "Limpar só Pós-Explosão",
+        all: "Limpar todas as mídias"
+      };
+
+      function getClearBtnEl(kind) {
+        if (kind === "orig") return btnClearOrigMedia;
+        if (kind === "alt") return btnClearAltMedia;
+        return btnClearAllMedia;
+      }
+
+      function resetClearButtons() {
+        clearArmedKind = null;
+        if (clearTimerId) {
+          clearTimeout(clearTimerId);
+          clearTimerId = null;
+        }
+        ["orig", "alt", "all"].forEach((k) => {
+          const el = getClearBtnEl(k);
+          if (el) {
+            el.classList.remove("armed");
+            el.textContent = CLEAR_BTN_LABELS[k];
+          }
+        });
+      }
+
+      async function handleClearMedia(kind) {
+        const btn = getClearBtnEl(kind);
+        if (!btn) return;
+        if (clearArmedKind !== kind) {
+          resetClearButtons();
+          clearArmedKind = kind;
+          btn.classList.add("armed");
+          btn.textContent = "Confirmar exclusão?";
+          clearTimerId = setTimeout(resetClearButtons, 4000);
           return;
         }
-        clearArmed = false;
-        if (clearTimerId) clearTimeout(clearTimerId);
-        for (let i = 0; i < TOTAL_STAGES; i++) {
-          revokeEntry(customOrig[i]);
-          revokeEntry(customAlt[i]);
-          customOrig[i] = null;
-          customAlt[i] = null;
+        resetClearButtons();
+        if (kind === "orig") {
+          for (let i = 0; i < TOTAL_STAGES; i++) {
+            revokeEntry(customOrig[i]);
+            customOrig[i] = null;
+            await idbDelete(`orig_${i}`);
+          }
+          batchCursor.orig = 0;
+          applyCurrentBackground();
+          refreshMediaModal();
+          showToast("Mídias da tela principal (Originais) removidas.", false);
+        } else if (kind === "alt") {
+          for (let i = 0; i < TOTAL_STAGES; i++) {
+            revokeEntry(customAlt[i]);
+            customAlt[i] = null;
+            await idbDelete(`alt_${i}`);
+          }
+          batchCursor.alt = 0;
+          applyCurrentBackground();
+          refreshMediaModal();
+          showToast("Mídias do Pós-Explosão removidas.", true);
+        } else {
+          for (let i = 0; i < TOTAL_STAGES; i++) {
+            revokeEntry(customOrig[i]);
+            revokeEntry(customAlt[i]);
+            customOrig[i] = null;
+            customAlt[i] = null;
+          }
+          batchCursor.orig = 0;
+          batchCursor.alt = 0;
+          await idbClearAll();
+          applyCurrentBackground();
+          refreshMediaModal();
+          showToast("Todas as mídias personalizadas foram removidas.", false);
         }
-        batchCursor.orig = 0;
-        batchCursor.alt = 0;
-        await idbClearAll();
-        applyCurrentBackground();
-        btnClearAllMedia.classList.remove("armed");
-        btnClearAllMedia.textContent = "Limpar todas as mídias";
-        refreshMediaModal();
-        showToast("Todas as mídias personalizadas foram removidas.", false);
-      });
+      }
+
+      if (btnClearOrigMedia) btnClearOrigMedia.addEventListener("click", () => handleClearMedia("orig"));
+      if (btnClearAltMedia) btnClearAltMedia.addEventListener("click", () => handleClearMedia("alt"));
+      if (btnClearAllMedia) btnClearAllMedia.addEventListener("click", () => handleClearMedia("all"));
 
       // Tempo, Layout D-Pad e Fonte
       timePills.forEach((p) => {
