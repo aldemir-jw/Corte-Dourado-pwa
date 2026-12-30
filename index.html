@@ -282,6 +282,12 @@
       background: #0b0a09;
     }
 
+    #bgMedia.fit-contain,
+    #mediaModal.fit-contain-previews .thumb-wrap img,
+    #mediaModal.fit-contain-previews .board-cell img {
+      object-fit: contain;
+    }
+
     #coverCanvas {
       position: absolute;
       inset: 0;
@@ -1816,6 +1822,10 @@
       gap: 6px;
     }
 
+    .option-pills.two-cols {
+      grid-template-columns: 1fr 1fr;
+    }
+
     .opt-pill {
       padding: 8px 4px;
       border-radius: 10px;
@@ -2329,6 +2339,14 @@
       </div>
 
       <div>
+        <span class="field-label">Ajuste da imagem</span>
+        <div class="option-pills two-cols" style="margin-top:5px;">
+          <button type="button" class="opt-pill fit-pill active" data-fit="cover">Preencher</button>
+          <button type="button" class="opt-pill fit-pill" data-fit="contain">Inteira (sem cortar)</button>
+        </div>
+      </div>
+
+      <div>
         <div class="font-header-row">
           <span class="field-label">Tamanho da fonte</span>
           <span id="fontScaleValue" class="font-value-badge">100%</span>
@@ -2354,7 +2372,7 @@
 
       <div class="pwa-box">
         <div class="pwa-header-row">
-          <span class="field-label">Aplicativo Offline (PWA) <span class="version-tag">• v4.1.2</span></span>
+          <span class="field-label">Aplicativo Offline (PWA) <span class="version-tag">• v4.1.3</span></span>
           <span id="pwaStatusBadge" class="pwa-status-badge">Navegador</span>
         </div>
         <div class="pwa-btn-row">
@@ -2440,7 +2458,7 @@
       const POST_REVEAL_SECONDS = 10;
       const INITIAL_LIVES = 3;
       const MAX_LIVES = 5;
-      const APP_VERSION = "4.1.2";
+      const APP_VERSION = "4.1.3";
       const RANKING_STORAGE_KEY = "corte_dourado_ranking_top69";
       const RANKING_LAST_NAME_KEY = "corte_dourado_last_player";
       const MAX_RANKING = 69;
@@ -2747,6 +2765,7 @@
 
       const timePills = Array.from(document.querySelectorAll(".time-pill"));
       const layoutPills = Array.from(document.querySelectorAll(".layout-pill"));
+      const fitPills = Array.from(document.querySelectorAll(".fit-pill"));
       const fontScaleSlider = document.getElementById("fontScaleSlider");
       const fontScaleValue = document.getElementById("fontScaleValue");
       const fontScalePreview = document.getElementById("fontScalePreview");
@@ -2774,6 +2793,12 @@
       try {
         const savedLayout = localStorage.getItem("corte_dourado_layout") || "arcade";
         if (["arcade", "joystick", "buttons"].includes(savedLayout)) controlLayout = savedLayout;
+      } catch (_) {}
+
+      let mediaFit = "cover";
+      try {
+        const savedFit = localStorage.getItem("corte_dourado_media_fit") || "cover";
+        if (["cover", "contain"].includes(savedFit)) mediaFit = savedFit;
       } catch (_) {}
 
       let fontScale = 1;
@@ -4567,6 +4592,14 @@
         layoutPills.forEach((p) => p.classList.toggle("active", p.dataset.layout === controlLayout));
       }
 
+      function applyMediaFit(fit) {
+        mediaFit = fit === "contain" ? "contain" : "cover";
+        try { localStorage.setItem("corte_dourado_media_fit", mediaFit); } catch (_) {}
+        if (bgMedia) bgMedia.classList.toggle("fit-contain", mediaFit === "contain");
+        if (mediaModal) mediaModal.classList.toggle("fit-contain-previews", mediaFit === "contain");
+        fitPills.forEach((p) => p.classList.toggle("active", p.dataset.fit === mediaFit));
+      }
+
       function updateHudFontVar() {
         const maxHudScale = window.innerWidth <= 420 ? 1.2 : 1.38;
         document.documentElement.style.setProperty("--hud-scale", String(Math.min(fontScale, maxHudScale)));
@@ -4672,6 +4705,7 @@
         queueInfo.textContent = `Fila individual: Orig F${batchCursor.orig + 1} • Pós F${batchCursor.alt + 1}`;
         timePills.forEach((p) => p.classList.toggle("active", Number(p.dataset.time) === stageDuration));
         layoutPills.forEach((p) => p.classList.toggle("active", p.dataset.layout === controlLayout));
+        fitPills.forEach((p) => p.classList.toggle("active", p.dataset.fit === mediaFit));
         if (fontScalePreview) {
           fontScalePreview.textContent = `Prévia: Fase ${currentStage + 1}/${TOTAL_STAGES} • ${TARGET_ORIG}% • ${stageDuration}s`;
         }
@@ -5229,6 +5263,13 @@
         });
       });
 
+      fitPills.forEach((p) => {
+        p.addEventListener("click", () => {
+          applyMediaFit(p.dataset.fit);
+          refreshMediaModal();
+        });
+      });
+
       if (fontScaleSlider) {
         fontScaleSlider.addEventListener("input", () => applyFontScale(Number(fontScaleSlider.value) / 100, true));
       }
@@ -5767,6 +5808,7 @@
         updateSoundButton();
         applyFontScale(fontScale, false);
         applyControlLayout(controlLayout);
+        applyMediaFit(mediaFit);
         setupPwa();
         resizeBoard();
         loadStage(0, true);
