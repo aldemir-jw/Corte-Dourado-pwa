@@ -1,4 +1,4 @@
-const CACHE_NAME = "corte-dourado-pwa-v4";
+const CACHE_NAME = "corte-dourado-pwa-v4.1.2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
